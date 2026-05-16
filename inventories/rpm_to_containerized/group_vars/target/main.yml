@@ -2,8 +2,12 @@
 # Target containerized environment settings
 ansible_become: false
 
-# Containerized installer inventory path
-containerized_installer_inventory: ~/inventory
+# AAP Containerized Installer Configuration
+# REQUIRED: Update these paths to match your environment
+# Download ansible-automation-platform-containerized-setup-2.6-1.tar.gz from Red Hat
+# Extract it on the control node and update the path below
+containerized_installer_dir: ~/ansible-automation-platform-containerized-setup-2.6-1
+containerized_installer_inventory: inventory  # Relative to containerized_installer_dir
 
 # Target database connection (populated during target assessment)
 # target_pg_host: target-db.example.com
@@ -41,4 +45,4 @@ pcp_service: pcp
 
 # Gateway admin credentials
 # gateway_admin_user: admin
-# gateway_admin_password: "{{ vault_gateway_admin_password }}"
+# gateway_admin_password: defined in vault.yml

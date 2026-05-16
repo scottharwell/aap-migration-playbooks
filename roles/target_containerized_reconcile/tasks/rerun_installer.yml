@@ -10,9 +10,15 @@
 
 - name: Re-run the containerized installer
   ansible.builtin.command:
-    cmd: >-
-      ansible-playbook -i {{ containerized_installer_inventory }}
-      ansible.containerized_installer.install
-  delegate_to: "{{ groups['target_gateway'][0] }}"
-  async: 3600
+    cmd: "ansible-playbook -i {{ containerized_installer_inventory }} ansible.containerized_installer.install"
+  args:
+    chdir: "{{ containerized_installer_dir }}"
+  delegate_to: localhost
+  environment:
+    SSH_AUTH_SOCK: "{{ lookup('env', 'SSH_AUTH_SOCK') }}"
+    SSH_AGENT_PID: "{{ lookup('env', 'SSH_AGENT_PID') }}"
+    ANSIBLE_HOST_KEY_CHECKING: "False"
+    ANSIBLE_REMOTE_USER: "{{ lookup('env', 'USER') }}"
+  async: "{{ containerized_installer_timeout }}"
   poll: 60
+  run_once: true

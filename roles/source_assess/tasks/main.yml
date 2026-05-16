@@ -6,6 +6,7 @@
   register: controller_version_output
   changed_when: false
   when: migrate_controller | default(true)
+  run_once: true
 
 - name: Check AAP version on hub
   ansible.builtin.shell:
@@ -14,6 +15,7 @@
   register: hub_version_output
   changed_when: false
   when: migrate_hub | default(true)
+  run_once: true
 
 - name: Check AAP version on gateway
   ansible.builtin.command:
@@ -22,6 +24,7 @@
   register: gateway_version_output
   changed_when: false
   when: migrate_gateway | default(true)
+  run_once: true
 
 - name: Validate AAP version matches requirement
   ansible.builtin.assert:
@@ -36,7 +39,7 @@
     - not skip_version_check
     - migrate_controller | default(true)
 
-- name: Check PostgreSQL version on database server
+- name: Check PostgreSQL version on managed database server
   ansible.builtin.command:
     cmd: psql -t -c 'SHOW server_version;'
   become: true
@@ -44,6 +47,22 @@
   delegate_to: "{{ groups['source_db'][0] }}"
   register: pg_version_output
   changed_when: false
+  when: source_db_type == 'managed'
+  run_once: true
+
+- name: Check PostgreSQL version on external database
+  ansible.builtin.command:
+    cmd: >-
+      psql -h {{ source_pg_host }} -p {{ source_pg_port }}
+      -U {{ source_pg_admin_user }} -d postgres -t -c 'SHOW server_version;'
+  delegate_to: "{{ groups['source_gateway'][0] }}"
+  register: pg_version_output
+  changed_when: false
+  environment:
+    PGPASSWORD: "{{ source_pg_admin_password }}"
+    PGSSLMODE: "{{ source_pg_ssl_mode }}"
+  when: source_db_type == 'external'
+  run_once: true
 
 - name: Validate PostgreSQL version
   ansible.builtin.assert:
@@ -63,6 +82,7 @@
   register: controller_db_settings
   changed_when: false
   when: migrate_controller | default(true)
+  run_once: true
 
 - name: Gather hub database settings
   ansible.builtin.shell:
@@ -71,6 +91,7 @@
   register: hub_db_settings
   changed_when: false
   when: migrate_hub | default(true)
+  run_once: true
 
 - name: Gather gateway database settings
   ansible.builtin.shell:
@@ -79,6 +100,7 @@
   register: gateway_db_settings
   changed_when: false
   when: migrate_gateway | default(true)
+  run_once: true
 
 - name: Display source assessment summary
   ansible.builtin.debug:

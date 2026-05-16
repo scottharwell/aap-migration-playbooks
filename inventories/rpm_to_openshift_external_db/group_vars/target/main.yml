@@ -7,6 +7,10 @@ kubeconfig: ~/.kube/config
 ocp_namespace: aap
 aap_instance_name: aap
 
+# Target database connection (for external DB only)
+# target_pg_host: target-rds-instance.us-east-1.rds.amazonaws.com
+# target_pg_admin_user: postgres
+
 # PostgreSQL StatefulSet name
 postgres_statefulset: aap-postgres-15
 
@@ -30,4 +34,4 @@ controller_operator_deployment: automation-controller-operator-controller-manage
 
 # Gateway admin credentials
 # gateway_admin_user: admin
-# gateway_admin_password: "{{ vault_gateway_admin_password }}"
+# gateway_admin_password: defined in vault.yml

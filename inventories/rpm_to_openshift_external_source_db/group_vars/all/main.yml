@@ -1,7 +1,7 @@
 ---
 # Version requirements
 skip_version_check: false
-required_aap_version: "2.6"
+required_aap_version: "4.7"
 required_postgresql_version: "15"
 
 # Safety controls
@@ -22,17 +22,20 @@ artifact_checksum: /tmp/backups/artifact.tar.sha256
 db_dump_timeout: 3600
 db_restore_timeout: 3600
 
-# External database configuration
-target_db_type: external
-target_pg_host: my-azure-db.postgres.database.azure.com
-target_pg_port: 5432
-target_pg_ssl_mode: require
+# Source external database configuration
+source_db_type: external
+source_pg_host: source-rds-instance.us-east-1.rds.amazonaws.com
+source_pg_port: 5432
+source_pg_ssl_mode: require
+source_pg_admin_user: postgres
+# source_pg_admin_password: defined in vault.yml
 
-# Required for validate role on OpenShift
-gateway_hostname: aap.apps.ocp.example.com
+# Target managed database (OpenShift deployed PostgreSQL)
+target_db_type: managed
 
-# Restore from bastion (default) or from a temp pod in the cluster:
-# db_restore_host: pod
+# OpenShift settings
+ocp_namespace: aap
+ocp_project: aap
 
 # Managed configs to exclude from custom config export
 controller_managed_configs:

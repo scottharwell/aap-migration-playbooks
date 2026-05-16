@@ -33,6 +33,7 @@
   community.postgresql.postgresql_user:
     name: "{{ item.pg_user }}"
     role_attr_flags: CREATEDB
+    login_db: postgres
     login_host: "{{ _restore_pg_host }}"
     login_port: "{{ _restore_pg_port }}"
     login_user: "{{ _restore_pg_admin_user }}"
@@ -43,6 +44,7 @@
   loop_control:
     label: "{{ item.name }}"
   when: "lookup('vars', 'migrate_' + item.name, default=true)"
+  run_once: true
 
 - name: Restore databases using pg_restore
   ansible.builtin.command:
@@ -55,6 +57,7 @@
       {{ artifact_dir }}/{{ item.name }}/{{ item.name }}.pgc
   delegate_to: "{{ _restore_delegate_host }}"
   environment:
+    PGPASSWORD: "{{ item.pg_password | default(omit) }}"
     PGSSLMODE: "{{ _restore_pg_ssl_mode | default(omit, true) }}"
   loop: "{{ restore_components }}"
   loop_control:
@@ -62,11 +65,14 @@
   async: "{{ db_restore_timeout }}"
   poll: 30
   when: "lookup('vars', 'migrate_' + item.name, default=true)"
+  run_once: true
+  no_log: true
 
 - name: Revoke CREATEDB role from database users
   community.postgresql.postgresql_user:
     name: "{{ item.pg_user }}"
     role_attr_flags: NOCREATEDB
+    login_db: postgres
     login_host: "{{ _restore_pg_host }}"
     login_port: "{{ _restore_pg_port }}"
     login_user: "{{ _restore_pg_admin_user }}"
@@ -77,3 +83,4 @@
   loop_control:
     label: "{{ item.name }}"
   when: "lookup('vars', 'migrate_' + item.name, default=true)"
+  run_once: true

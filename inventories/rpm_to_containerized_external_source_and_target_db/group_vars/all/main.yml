@@ -1,7 +1,7 @@
 ---
 # Version requirements
 skip_version_check: false
-required_aap_version: "2.6"
+required_aap_version: "4.7"
 required_postgresql_version: "15"
 
 # Safety controls
@@ -22,10 +22,21 @@ artifact_checksum: /tmp/backups/artifact.tar.sha256
 db_dump_timeout: 3600
 db_restore_timeout: 3600
 
-# Target database type: 'managed' (default, deployed by AAP installer) or 'external'
-target_db_type: managed
-# target_pg_port: 5432
-# target_pg_ssl_mode: prefer
+# Source external database configuration
+source_db_type: external
+source_pg_host: source-rds-instance.us-east-1.rds.amazonaws.com
+source_pg_port: 5432
+source_pg_ssl_mode: require
+# source_pg_admin_user: defined in vault.yml
+# source_pg_admin_password: defined in vault.yml
+
+# Target external database configuration
+target_db_type: external
+target_pg_host: target-rds-instance.us-east-1.rds.amazonaws.com
+target_pg_port: 5432
+target_pg_ssl_mode: require
+# target_pg_admin_user: defined in vault.yml
+# target_pg_admin_password: defined in vault.yml
 
 # Managed configs to exclude from custom config export
 controller_managed_configs:
