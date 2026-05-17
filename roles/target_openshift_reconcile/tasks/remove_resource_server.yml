@@ -7,6 +7,7 @@
     namespace: "{{ ocp_namespace }}"
     name: aap-resource-server
   register: resource_server_secret
+  run_once: true
 
 - name: Delete aap-resource-server secret
   kubernetes.core.k8s:
@@ -17,9 +18,11 @@
     name: aap-resource-server
     state: absent
   when: resource_server_secret.resources | length > 0
+  run_once: true
 
 - name: Wait for operators to reconcile new resource server secret
   ansible.builtin.pause:
     seconds: 60
     prompt: "Waiting for operator reconciliation to recreate resource server keys..."
   when: resource_server_secret.resources | length > 0
+  run_once: true
