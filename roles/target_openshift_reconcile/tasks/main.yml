@@ -8,5 +8,9 @@
 - name: Remove resource server secret
   ansible.builtin.include_tasks: remove_resource_server.yml
 
+- name: Sync EDA gateway resources
+  ansible.builtin.include_tasks: sync_eda.yml
+  when: migrate_eda | default(false)
+
 - name: Repair hub content
   ansible.builtin.include_tasks: repair_hub_content.yml

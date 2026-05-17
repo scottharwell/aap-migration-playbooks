@@ -1,0 +1,31 @@
+---
+- name: Get EDA API pod
+  kubernetes.core.k8s_info:
+    kubeconfig: "{{ kubeconfig }}"
+    api_version: v1
+    kind: Pod
+    namespace: "{{ ocp_namespace }}"
+    label_selectors:
+      - "app.kubernetes.io/name=aap-eda-api"
+  register: eda_pods
+  run_once: true
+
+- name: Set EDA pod name
+  ansible.builtin.set_fact:
+    eda_pod_name: "{{ eda_pods.resources[0].metadata.name }}"
+  when: eda_pods.resources | length > 0
+  run_once: true
+
+- name: Sync gateway resources for Event-Driven Ansible
+  kubernetes.core.k8s_exec:
+    kubeconfig: "{{ kubeconfig }}"
+    namespace: "{{ ocp_namespace }}"
+    pod: "{{ eda_pod_name }}"
+    command: aap-eda-manage resource_sync
+  register: eda_sync_result
+  run_once: true
+
+- name: Display EDA sync result
+  ansible.builtin.debug:
+    var: eda_sync_result.stdout_lines
+  run_once: true
